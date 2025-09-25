@@ -1,0 +1,37 @@
+from MD Analysis import Universe
+input_pdb = "The folder path where you store your pdb"
+output_data = "It is best to put it in the same folder as the pdb file (for example: pdb_data)"
+element_to_type = {
+    "atom1": 1,
+"atom2": 2
+"atom3": 3
+}
+#Relative atomic mass
+mass_table = {
+    1: Relative atomic mass     
+2: Relative atomic mass  
+3: Relative atomic mass 
+}
+u = Universe(input_pdb)
+atoms = u.atoms
+elements = sorted(set(atom.element.strip() for atom in atoms))
+element_to_type = {el: i + 1 for i, el in enumerate(elements)}
+mass_table = {element_to_type[el]: element_mass[el] for el in elements}
+with open(output_data, "w") as f:
+    f.write("LAMMPS data file from PDB (Annotate molecule name)\n\n")
+    f.write(f"{len(atoms)} atoms\n")
+    f.write(f"{len(mass_table)} atom types\n\n")
+
+    f.write("Masses\n\n")
+    for atom_type, mass in sorted(mass_table.items()):
+        f.write(f"{atom_type} {mass}\n")
+    f.write("\n")
+
+    f.write("Atoms\n\n")
+    for i, atom in enumerate(atoms, start=1):
+        symbol = atom.element.strip()
+        atom_type = element_to_type.get(symbol, 0)
+        if atom_type == 0:
+            raise ValueError(f"Unrecognized element: {symbol}")
+        x, y, z = atom.position
+        f.write(f"{i} 1 {atom_type} 0.0 {x:.3f} {y:.3f} {z:.3f}\n")
